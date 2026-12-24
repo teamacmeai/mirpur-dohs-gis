@@ -20,6 +20,12 @@
 - `backend/app/errors.py`: `AppError` and FastAPI exception handlers returning the C6 error envelope.
 - `backend/app/main.py`: FastAPI `create_app` factory, lifespan DB pool wiring, and route registration.
 - `backend/app/api/health.py`: `GET /api/v1/health` (liveness) and `GET /api/v1/health/ready` (`SELECT 1`).
+- `backend/app/api/deps.py`: `require_admin` dependency (cookie, JWT, `is_active`, `Origin`/`Host` check) and protected `admin_router` (`/api/v1/admin`).
+- `backend/app/api/auth.py`: `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me` with `dohs_session` cookie.
+- `backend/app/repositories/admin_users.py`: DB repository for `admin_user` (get, create, set password, set active, touch last login).
+- `backend/app/services/auth.py`: Argon2id hashing/verification (with dummy hash), min password length 12, HS256 JWT helpers.
+- `backend/app/services/ratelimit.py`: Per-process in-memory sliding-window rate limiter and `TRUST_PROXY`-aware client IP helper.
+- `backend/app/cli.py`: Admin account CLI (`create-admin`, `set-password`, `deactivate`) reading passwords via `getpass`.
 - `backend/alembic/env.py`: Alembic runner reading `DATABASE_URL` as `postgresql+psycopg://`.
 - `backend/alembic/versions/0001_extensions.py`: Forward-only migration enabling `postgis` and `pg_trgm`.
 - `backend/alembic/versions/0002_core_tables.py`: Forward-only migration creating core tables, constraints, and indexes.
@@ -45,3 +51,4 @@
 - `backend/tests/test_config.py`: Tests for settings defaults and fail-fast `prod` validation.
 - `backend/tests/test_errors.py`: Tests for C6 error envelope shape and `Cache-Control: no-store`.
 - `backend/tests/test_migrations.py`: `@pytest.mark.db` tests for Alembic upgrade on empty `db_test`, schema objects, CHECK constraints, and partial unique index.
+- `backend/tests/test_auth.py`: Tests for password hashing, JWT, rate limiter, login/logout/me, cookie flags, lockout, `admin_router`, `Origin` check, CLI, and log hygiene.
