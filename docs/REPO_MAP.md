@@ -20,10 +20,22 @@
 - `backend/app/errors.py`: `AppError` and FastAPI exception handlers returning the C6 error envelope.
 - `backend/app/main.py`: FastAPI `create_app` factory, lifespan DB pool wiring, and route registration.
 - `backend/app/api/health.py`: `GET /api/v1/health` (liveness) and `GET /api/v1/health/ready` (`SELECT 1`).
-- `backend/alembic/env.py`: Alembic runner reading `DATABASE_URL` as `postgresql+psycopg://` (no revisions yet).
+- `backend/alembic/env.py`: Alembic runner reading `DATABASE_URL` as `postgresql+psycopg://`.
+- `backend/alembic/versions/0001_extensions.py`: Forward-only migration enabling `postgis` and `pg_trgm`.
+- `backend/alembic/versions/0002_core_tables.py`: Forward-only migration creating core tables, constraints, and indexes.
+
+## Database Tables
+- `admin_user`: Admin accounts (CLI-managed, `role='admin'`, case-insensitive unique username).
+- `import_batch`: Metadata and status lifecycle for uploaded Excel import batches.
+- `import_row`: Staged verbatim `raw_*` columns and derived identity/hash per Excel row.
+- `import_warning`: Per-batch and per-row import validation warnings.
+- `property`: Plot-centric property records with verbatim `raw_*`, derived fields, `overrides`, active `plot_key` partial unique index, and `search_text` GIN trigram index.
+- `property_history`: Per-field audit log for import and admin edits indexed by `(property_id, changed_at DESC)`.
+- `plot_geometry`: Reserved PostGIS `MultiPolygon` (EPSG:4326) table with GIST index (empty until PH-13).
 
 ## Backend Tests
 - `backend/tests/conftest.py`: Shared pytest fixtures for non-DB API tests.
 - `backend/tests/test_health.py`: Tests for `/api/v1/health` and `/api/v1/health/ready`.
 - `backend/tests/test_config.py`: Tests for settings defaults and fail-fast `prod` validation.
 - `backend/tests/test_errors.py`: Tests for C6 error envelope shape and `Cache-Control: no-store`.
+- `backend/tests/test_migrations.py`: `@pytest.mark.db` tests for Alembic upgrade on empty `db_test`, schema objects, CHECK constraints, and partial unique index.
