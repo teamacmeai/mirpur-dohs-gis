@@ -1,0 +1,49 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from app.api.health import router as health_router
+from app.config import Settings, get_settings
+from app.db import create_pool
+from app.errors import register_error_handlers
+from app.logging_config import configure_logging
+from app.middleware import NoStoreCacheMiddleware, RequestIDMiddleware
+
+
+def create_app(settings: Settings | None = None, *, init_db_pool: bool = True) -> FastAPI:
+    cfg = settings or get_settings()
+    configure_logging(cfg.LOG_LEVEL)
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        if init_db_pool:
+            pool = create_pool(cfg.DATABASE_URL)
+            pool.open(wait=False)
+            app.state.db_pool = pool
+            try:
+                yield
+            finally:
+                pool.close()
+        else:
+            yield
+
+    is_prod = cfg.ENV == "prod"
+    app = FastAPI(
+        title="Mirpur DOHS GIS API",
+        docs_url=None if is_prod else "/docs",
+        redoc_url=None if is_prod else "/redoc",
+        openapi_url=None if is_prod else "/openapi.json",
+        lifespan=lifespan,
+    )
+    app.state.settings = cfg
+
+    app.add_middleware(NoStoreCacheMiddleware)
+    app.add_middleware(RequestIDMiddleware)
+    register_error_handlers(app)
+    app.include_router(health_router)
+
+    return app
+
+
+app = create_app()

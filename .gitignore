@@ -5,7 +5,16 @@
 node_modules/
 .next/
 .venv/
+graphify-out/
 __pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.log
+pgdata/
+db_data/
 IMPLEMENTATION_PLAN.md
 prompts.md
 PROGRESS.md
