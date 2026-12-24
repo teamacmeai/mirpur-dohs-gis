@@ -1,0 +1,12 @@
+.env
+*.xlsx
+*.xls
+/private/
+node_modules/
+.next/
+.venv/
+__pycache__/
+IMPLEMENTATION_PLAN.md
+prompts.md
+PROGRESS.md
+commits.md
