@@ -23,6 +23,12 @@
 - `backend/alembic/env.py`: Alembic runner reading `DATABASE_URL` as `postgresql+psycopg://`.
 - `backend/alembic/versions/0001_extensions.py`: Forward-only migration enabling `postgis` and `pg_trgm`.
 - `backend/alembic/versions/0002_core_tables.py`: Forward-only migration creating core tables, constraints, and indexes.
+- `backend/app/domain/fold.py`: Pure text folding helper (`fold`) for search and fallback identities.
+- `backend/app/domain/plot_key.py`: Pure plot key normaliser (`normalize_plot_key`) per contract C2.
+- `backend/app/domain/flags.py`: Pure joint plot flag parser (`parse_joint_flag`).
+- `backend/app/domain/joining.py`: Pure joint plot description parser (`parse_joining`) that never expands ranges.
+- `backend/app/domain/rowmodel.py`: `RawRow`, `DerivedRow`, `derive`, and `assign_identities` per contract C2.
+- `backend/app/domain/effective.py`: `effective_view` (overrides over raw/derived) and `build_search_text`.
 
 ## Database Tables
 - `admin_user`: Admin accounts (CLI-managed, `role='admin'`, case-insensitive unique username).
