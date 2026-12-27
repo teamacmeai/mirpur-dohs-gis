@@ -69,3 +69,15 @@
 - `backend/tests/test_import_apply.py`: `@pytest.mark.db` tests for apply, idempotency, overrides, manual rows, `deactivate_missing`, rollback, discard, and undo.
 - `backend/tests/test_access.py`: Deny-by-default C3 route-table walk, 401 guard, deactivated-user, and `no-store` tests.
 - `backend/tests/test_plots.py`: `@pytest.mark.db` tests for summary/gzip, search, edit/revert/delete/restore, history, and `plot_key` conflicts.
+
+## Frontend Modules & Tests
+- `frontend/next.config.mjs`: Standalone Next.js config, `/api/:path*` rewrite via `BACKEND_INTERNAL_URL`, and security headers.
+- `frontend/Dockerfile`: Multi-stage Node 20 Alpine non-root container for the Next.js app.
+- `frontend/src/middleware.ts`: Nonce-based CSP (no `unsafe-eval`) and `/admin/*` cookie redirect guard.
+- `frontend/src/lib/{types,format,api,session}.ts`: C3/C4/C6 types, `displayValue`, typed `apiFetch` with 401 hook, and `/auth/*` helpers.
+- `frontend/src/components/ui/`: `Button`, `Chip`, `StatCard`, `FieldRow`, `Sheet`, `Dialog`, `Skeleton`, `EmptyState`, `ErrorState`, `Spinner`.
+- `frontend/src/components/admin/{LogoutButton,AdminSessionWatcher}.tsx`: Sign-out button and client-side 401 redirect watcher.
+- `frontend/src/app/page.tsx`: Placeholder `/` page making no API calls (replaced by plain map in PH-09).
+- `frontend/src/app/admin/login/page.tsx`: Admin sign-in page with generic error copy.
+- `frontend/src/app/admin/(protected)/{layout,page}.tsx`: Server-side `/auth/me` session guard, admin header, and placeholder `/admin` home.
+- `frontend/src/__tests__/`: Vitest tests for `displayValue`, `apiFetch`, UI primitives, login flow, and middleware guard.
