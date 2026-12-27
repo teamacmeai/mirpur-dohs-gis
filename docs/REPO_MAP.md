@@ -23,6 +23,12 @@
 - `backend/app/api/deps.py`: `require_admin` dependency (cookie, JWT, `is_active`, `Origin`/`Host` check) and protected `admin_router` (`/api/v1/admin`).
 - `backend/app/api/auth.py`: `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me` with `dohs_session` cookie.
 - `backend/app/repositories/admin_users.py`: DB repository for `admin_user` (get, create, set password, set active, touch last login).
+- `backend/app/repositories/imports.py`: DB repository for `import_batch`, `import_row`, and `import_warning`.
+- `backend/app/repositories/properties_read.py`: Read-only DB access to `property` rows for import diffing.
+- `backend/app/services/xlsx_reader.py`: In-memory `.xlsx` reader implementing contract C1 rules with size and row caps.
+- `backend/app/services/diff.py`: Exact raw-field diff engine (`ADDED`/`CHANGED`/`UNCHANGED`/`MISSING`/`SKIPPED_DELETED`), `overridden_fields`, stable `diff_hash`.
+- `backend/app/services/import_stage.py`: Stages parsed workbooks into `import_*` tables without modifying `property`.
+- `backend/app/api/imports.py`: Admin-only import routes (`POST/GET /api/v1/admin/imports`, `GET /{id}`, `/diff`, `/warnings`).
 - `backend/app/services/auth.py`: Argon2id hashing/verification (with dummy hash), min password length 12, HS256 JWT helpers.
 - `backend/app/services/ratelimit.py`: Per-process in-memory sliding-window rate limiter and `TRUST_PROXY`-aware client IP helper.
 - `backend/app/cli.py`: Admin account CLI (`create-admin`, `set-password`, `deactivate`) reading passwords via `getpass`.
@@ -52,3 +58,4 @@
 - `backend/tests/test_errors.py`: Tests for C6 error envelope shape and `Cache-Control: no-store`.
 - `backend/tests/test_migrations.py`: `@pytest.mark.db` tests for Alembic upgrade on empty `db_test`, schema objects, CHECK constraints, and partial unique index.
 - `backend/tests/test_auth.py`: Tests for password hashing, JWT, rate limiter, login/logout/me, cookie flags, lockout, `admin_router`, `Origin` check, CLI, and log hygiene.
+- `backend/tests/test_imports.py`: Synthetic unit and API tests for C1 xlsx parsing, diff categories, overrides, auth guard, and log hygiene.
