@@ -32,6 +32,10 @@
 - `backend/app/services/diff.py`: Exact raw-field diff engine (`ADDED`/`CHANGED`/`UNCHANGED`/`MISSING`/`SKIPPED_DELETED`), `overridden_fields`, stable `diff_hash`.
 - `backend/app/services/import_stage.py`: Stages parsed workbooks into `import_*` tables without modifying `property`.
 - `backend/app/api/imports.py`: Admin-only import routes (`POST/GET /api/v1/admin/imports`, `GET /{id}`, `/diff`, `/warnings`, `POST /{id}/apply|discard|undo`).
+- `backend/app/schemas/plots.py`: Pydantic schemas for admin plot summary, row, detail, history, pagination, and write requests.
+- `backend/app/repositories/plots.py`: DB repository for plot summary list, trigram search, history, geometry check, manual insert, and override updates.
+- `backend/app/services/plots.py`: Admin plot read/write service (validation, overrides, history, soft delete/restore, `recompute_property`).
+- `backend/app/api/plots.py`: Admin-only plot and empty C4 map routes on `admin_router`.
 - `backend/app/services/auth.py`: Argon2id hashing/verification (with dummy hash), min password length 12, HS256 JWT helpers.
 - `backend/app/services/ratelimit.py`: Per-process in-memory sliding-window rate limiter and `TRUST_PROXY`-aware client IP helper.
 - `backend/app/cli.py`: Admin account CLI (`create-admin`, `set-password`, `deactivate`) reading passwords via `getpass`.
@@ -63,3 +67,5 @@
 - `backend/tests/test_auth.py`: Tests for password hashing, JWT, rate limiter, login/logout/me, cookie flags, lockout, `admin_router`, `Origin` check, CLI, and log hygiene.
 - `backend/tests/test_imports.py`: Synthetic unit and API tests for C1 xlsx parsing, diff categories, overrides, auth guard, and log hygiene.
 - `backend/tests/test_import_apply.py`: `@pytest.mark.db` tests for apply, idempotency, overrides, manual rows, `deactivate_missing`, rollback, discard, and undo.
+- `backend/tests/test_access.py`: Deny-by-default C3 route-table walk, 401 guard, deactivated-user, and `no-store` tests.
+- `backend/tests/test_plots.py`: `@pytest.mark.db` tests for summary/gzip, search, edit/revert/delete/restore, history, and `plot_key` conflicts.

@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import os
 from collections.abc import Generator
+from datetime import UTC, datetime
 from typing import Any
 
 import openpyxl
@@ -42,6 +43,8 @@ HEADERS = [
 
 def _make_xlsx(rows: list[list[Any]]) -> bytes:
     wb = openpyxl.Workbook()
+    wb.properties.created = datetime(2025, 1, 1, 0, 0, 0, tzinfo=UTC)
+    wb.properties.modified = datetime(2025, 1, 1, 0, 0, 0, tzinfo=UTC)
     ws = wb.active
     assert ws is not None
     ws.append(HEADERS)

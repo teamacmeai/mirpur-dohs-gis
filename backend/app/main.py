@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.api import imports as _imports_routes  # noqa: F401
+from app.api import plots as _plots_routes  # noqa: F401
 from app.api.auth import router as auth_router
 from app.api.deps import admin_router
 from app.api.health import router as health_router
