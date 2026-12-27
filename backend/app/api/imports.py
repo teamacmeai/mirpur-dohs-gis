@@ -6,6 +6,7 @@ from typing import Annotated, Any
 
 from fastapi import Depends, File, Query, Request, UploadFile
 from psycopg import Connection
+from pydantic import BaseModel
 
 from app.api.deps import admin_router, require_admin
 from app.config import Settings
@@ -15,9 +16,15 @@ from app.repositories import imports as imports_repo
 from app.repositories import properties_read
 from app.repositories.admin_users import AdminUser
 from app.services.diff import compute_diff, serialize_diff_item
+from app.services.import_apply import apply_import, discard_import, undo_import
 from app.services.import_stage import stage_import
 
 VALID_CATEGORIES = frozenset({"ADDED", "CHANGED", "UNCHANGED", "MISSING", "SKIPPED_DELETED"})
+
+
+class ApplyImportRequest(BaseModel):
+    confirm_diff_hash: str
+    deactivate_missing: bool = False
 
 
 @admin_router.post("/imports", status_code=201)
@@ -128,3 +135,39 @@ def get_import_warnings(
         conn, batch_id, code=code, limit=page_size, offset=offset
     )
     return {"items": items, "total": total, "page": page, "page_size": page_size}
+
+
+@admin_router.post("/imports/{batch_id}/apply")
+def apply_import_route(
+    batch_id: int,
+    body: ApplyImportRequest,
+    admin: Annotated[AdminUser, Depends(require_admin)],
+    conn: Annotated[Connection[dict[str, Any]], Depends(get_conn)],
+) -> dict[str, Any]:
+    with transaction(conn):
+        return apply_import(
+            conn,
+            batch_id,
+            confirm_diff_hash=body.confirm_diff_hash,
+            deactivate_missing=body.deactivate_missing,
+            actor_id=admin.id,
+        )
+
+
+@admin_router.post("/imports/{batch_id}/discard")
+def discard_import_route(
+    batch_id: int,
+    conn: Annotated[Connection[dict[str, Any]], Depends(get_conn)],
+) -> dict[str, Any]:
+    with transaction(conn):
+        return discard_import(conn, batch_id)
+
+
+@admin_router.post("/imports/{batch_id}/undo")
+def undo_import_route(
+    batch_id: int,
+    admin: Annotated[AdminUser, Depends(require_admin)],
+    conn: Annotated[Connection[dict[str, Any]], Depends(get_conn)],
+) -> dict[str, Any]:
+    with transaction(conn):
+        return undo_import(conn, batch_id, actor_id=admin.id)

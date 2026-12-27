@@ -145,6 +145,62 @@ def list_batches(
     return items, total
 
 
+def acquire_import_lock(conn: Connection[dict[str, Any]]) -> None:
+    """Acquire a transaction-scoped advisory lock serializing apply/undo operations."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT pg_advisory_xact_lock(%s)", (482019374,))
+
+
+def update_batch_status(
+    conn: Connection[dict[str, Any]],
+    batch_id: int,
+    *,
+    status: str,
+    summary: dict[str, Any] | None = None,
+    set_applied_at: bool = False,
+) -> dict[str, Any]:
+    with conn.cursor() as cur:
+        if summary is not None and set_applied_at:
+            cur.execute(
+                """
+                UPDATE import_batch
+                SET status = %s,
+                    summary = %s::jsonb,
+                    applied_at = NOW()
+                WHERE id = %s
+                RETURNING id, filename, file_sha256, row_count, status, created_by,
+                          created_at, applied_at, diff_hash, summary
+                """,
+                (status, json.dumps(summary), batch_id),
+            )
+        elif summary is not None:
+            cur.execute(
+                """
+                UPDATE import_batch
+                SET status = %s,
+                    summary = %s::jsonb
+                WHERE id = %s
+                RETURNING id, filename, file_sha256, row_count, status, created_by,
+                          created_at, applied_at, diff_hash, summary
+                """,
+                (status, json.dumps(summary), batch_id),
+            )
+        else:
+            cur.execute(
+                """
+                UPDATE import_batch
+                SET status = %s
+                WHERE id = %s
+                RETURNING id, filename, file_sha256, row_count, status, created_by,
+                          created_at, applied_at, diff_hash, summary
+                """,
+                (status, batch_id),
+            )
+        row = cur.fetchone()
+    assert row is not None
+    return dict(row)
+
+
 def get_import_rows_for_batch(
     conn: Connection[dict[str, Any]],
     batch_id: int,
