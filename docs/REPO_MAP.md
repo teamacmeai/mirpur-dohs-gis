@@ -77,7 +77,12 @@
 - `frontend/src/lib/{types,format,api,session}.ts`: C3/C4/C6 types, `displayValue`, typed `apiFetch` with 401 hook, and `/auth/*` helpers.
 - `frontend/src/components/ui/`: `Button`, `Chip`, `StatCard`, `FieldRow`, `Sheet`, `Dialog`, `Skeleton`, `EmptyState`, `ErrorState`, `Spinner`.
 - `frontend/src/components/admin/{LogoutButton,AdminSessionWatcher}.tsx`: Sign-out button and client-side 401 redirect watcher.
-- `frontend/src/app/page.tsx`: Placeholder `/` page making no API calls (replaced by plain map in PH-09).
+- `frontend/src/app/page.tsx`: Plain public Leaflet basemap page with "Admin login" link and zero API calls (C3).
 - `frontend/src/app/admin/login/page.tsx`: Admin sign-in page with generic error copy.
-- `frontend/src/app/admin/(protected)/{layout,page}.tsx`: Server-side `/auth/me` session guard, admin header, and placeholder `/admin` home.
-- `frontend/src/__tests__/`: Vitest tests for `displayValue`, `apiFetch`, UI primitives, login flow, and middleware guard.
+- `frontend/src/app/admin/(protected)/{layout,page}.tsx`: Server-side `/auth/me` session guard, admin header, and `/admin` split-map shell.
+- `frontend/src/lib/{selection.tsx,useSummaries.ts}`: C5 `SelectionProvider`/`useSelection` with URL sync, and single-fetch `/admin/plots/summary` hook.
+- `frontend/src/components/map/{MapView,PlotLayer,MapClientLoader}.tsx`: Client-only env-driven Leaflet map, empty C5 `PlotLayer` extension point, and `ssr:false` loader.
+- `frontend/src/components/search/PlotSearch.tsx`: Accessible client-side ARIA combobox over plot summaries (max 20 results).
+- `frontend/src/components/plot/{PlotSidebar,PlotHeader,PlotStats,JoiningPlots,PlotDetailsList,PlotTooltipCard}.tsx`: Property panel with `actions` slot and presentational tooltip card.
+- `frontend/src/components/admin/AdminMapShell.tsx`: Split-screen admin map workspace connecting summaries, selection, search, and property panel.
+- `frontend/src/__tests__/`: Vitest tests for `displayValue`, `apiFetch`, UI primitives, login flow, middleware guard, public map, search, sidebar, and URL selection sync.

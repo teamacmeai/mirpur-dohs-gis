@@ -47,7 +47,7 @@ export default async function ProtectedAdminLayout({
     <AdminSessionWatcher>
       <div className="min-h-screen bg-bg">
         <header className="border-b border-border bg-surface">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
+          <div className="flex items-center justify-between gap-4 px-6 py-4">
             <div>
               <p className="text-xl font-bold text-ink">Mirpur DOHS Admin</p>
               <p className="text-sm text-ink-muted">Signed in as {user.username}</p>
@@ -55,7 +55,7 @@ export default async function ProtectedAdminLayout({
             <LogoutButton />
           </div>
         </header>
-        <main className="mx-auto max-w-6xl px-6 py-8">{children}</main>
+        <main className="w-full">{children}</main>
       </div>
     </AdminSessionWatcher>
   );
