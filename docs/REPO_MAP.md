@@ -89,4 +89,7 @@
 - `frontend/src/components/plot/{PlotActions,EditPlotDrawer,HistoryDrawer,DeleteRestoreDialog,AddPlotDialog}.tsx`: Quick Actions slot, raw-vs-current editor with revert, paginated history timeline, delete/restore confirm dialog, and manual add-plot form.
 - `frontend/src/components/admin/PlotsTable.tsx`: Searchable, filterable, paginated admin plots table with "Add plot" and row-to-map navigation.
 - `frontend/src/app/admin/(protected)/plots/page.tsx`: Protected `/admin/plots` route rendering `PlotsTable`.
-- `frontend/src/__tests__/`: Vitest tests for `displayValue`, `apiFetch`, UI primitives, login flow, middleware guard, public map, search, sidebar, URL selection sync, and plot management.
+- `frontend/src/lib/{importsApi,warningCatalog,importCopy}.ts`: Typed PH-05/PH-06 import API client, plain-English warning catalog (C1/C2/PH-03), and jargon-free copy helpers.
+- `frontend/src/components/imports/{ImportWizard,ReviewQueue}.tsx`: Guided 3-step Excel update wizard with "Past updates" and undo, plus grouped review queue linking to the map.
+- `frontend/src/app/admin/(protected)/{imports/page.tsx,review/page.tsx}`: Protected `/admin/imports` and `/admin/review` routes.
+- `frontend/src/__tests__/`: Vitest tests for `displayValue`, `apiFetch`, UI primitives, login flow, middleware guard, public map, search, sidebar, URL selection sync, plot management, and Excel import/review/jargon lint.

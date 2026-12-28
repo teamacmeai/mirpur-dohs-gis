@@ -54,7 +54,7 @@ export default async function ProtectedAdminLayout({
                 <p className="text-xl font-bold text-ink">Mirpur DOHS Admin</p>
                 <p className="text-sm text-ink-muted">Signed in as {user.username}</p>
               </div>
-              <nav aria-label="Admin navigation" className="flex items-center gap-2">
+              <nav aria-label="Admin navigation" className="flex flex-wrap items-center gap-2">
                 <Link
                   href="/admin"
                   className="inline-flex min-h-[48px] items-center rounded-card px-4 text-base font-semibold text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -66,6 +66,18 @@ export default async function ProtectedAdminLayout({
                   className="inline-flex min-h-[48px] items-center rounded-card px-4 text-base font-semibold text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   Plots
+                </Link>
+                <Link
+                  href="/admin/review"
+                  className="inline-flex min-h-[48px] items-center rounded-card px-4 text-base font-semibold text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  Review
+                </Link>
+                <Link
+                  href="/admin/imports"
+                  className="inline-flex min-h-[48px] items-center rounded-card bg-primary px-5 text-base font-semibold text-white hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  Update data from Excel
                 </Link>
               </nav>
             </div>
