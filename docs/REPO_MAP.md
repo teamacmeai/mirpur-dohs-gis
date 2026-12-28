@@ -84,5 +84,9 @@
 - `frontend/src/components/map/{MapView,PlotLayer,MapClientLoader}.tsx`: Client-only env-driven Leaflet map, empty C5 `PlotLayer` extension point, and `ssr:false` loader.
 - `frontend/src/components/search/PlotSearch.tsx`: Accessible client-side ARIA combobox over plot summaries (max 20 results).
 - `frontend/src/components/plot/{PlotSidebar,PlotHeader,PlotStats,JoiningPlots,PlotDetailsList,PlotTooltipCard}.tsx`: Property panel with `actions` slot and presentational tooltip card.
-- `frontend/src/components/admin/AdminMapShell.tsx`: Split-screen admin map workspace connecting summaries, selection, search, and property panel.
-- `frontend/src/__tests__/`: Vitest tests for `displayValue`, `apiFetch`, UI primitives, login flow, middleware guard, public map, search, sidebar, and URL selection sync.
+- `frontend/src/components/admin/AdminMapShell.tsx`: Split-screen admin map workspace connecting summaries, selection, search, property panel, and plot management drawers/dialogs.
+- `frontend/src/lib/plotsApi.ts`: Typed API functions, field definitions, and validation for PH-07 plot read/write/history endpoints.
+- `frontend/src/components/plot/{PlotActions,EditPlotDrawer,HistoryDrawer,DeleteRestoreDialog,AddPlotDialog}.tsx`: Quick Actions slot, raw-vs-current editor with revert, paginated history timeline, delete/restore confirm dialog, and manual add-plot form.
+- `frontend/src/components/admin/PlotsTable.tsx`: Searchable, filterable, paginated admin plots table with "Add plot" and row-to-map navigation.
+- `frontend/src/app/admin/(protected)/plots/page.tsx`: Protected `/admin/plots` route rendering `PlotsTable`.
+- `frontend/src/__tests__/`: Vitest tests for `displayValue`, `apiFetch`, UI primitives, login flow, middleware guard, public map, search, sidebar, URL selection sync, and plot management.

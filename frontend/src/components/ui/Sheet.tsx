@@ -46,7 +46,7 @@ export function Sheet({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-end md:items-stretch md:justify-start">
+    <div className="fixed inset-0 z-[600] flex items-end md:items-stretch md:justify-start">
       <div
         className="fixed inset-0 bg-slate-900/30"
         aria-hidden="true"

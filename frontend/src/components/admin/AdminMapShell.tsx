@@ -2,6 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MapClientLoader } from "@/components/map/MapClientLoader";
+import { DeleteRestoreDialog } from "@/components/plot/DeleteRestoreDialog";
+import { EditPlotDrawer } from "@/components/plot/EditPlotDrawer";
+import { HistoryDrawer } from "@/components/plot/HistoryDrawer";
+import { PlotActions } from "@/components/plot/PlotActions";
 import { PlotSidebar } from "@/components/plot/PlotSidebar";
 import { PlotSearch } from "@/components/search/PlotSearch";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -38,6 +42,9 @@ function AdminMapWorkspace({
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [detailNotFound, setDetailNotFound] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const loadDetail = useCallback(async (id: number) => {
@@ -75,6 +82,15 @@ function AdminMapWorkspace({
 
   const panelOpen = selectedId !== null || Boolean(notFoundPlotParam);
 
+  const handlePlotSaved = useCallback(
+    async (updated: PlotDetail) => {
+      setDetail(updated);
+      await refreshSummaries();
+      await loadDetail(updated.id);
+    },
+    [refreshSummaries, loadDetail]
+  );
+
   const handleClose = useCallback(() => {
     if (notFoundPlotParam) {
       clearNotFoundPlotParam();
@@ -97,6 +113,39 @@ function AdminMapWorkspace({
         onClose={handleClose}
         onRetry={selectedId !== null ? () => void loadDetail(selectedId) : undefined}
         returnFocusRef={searchInputRef}
+        actions={
+          detail ? (
+            <PlotActions
+              isDeleted={detail.deleted_at !== null}
+              onEdit={() => setEditOpen(true)}
+              onViewHistory={() => setHistoryOpen(true)}
+              onDeleteOrRestore={() => setDeleteDialogOpen(true)}
+            />
+          ) : null
+        }
+      />
+
+      <EditPlotDrawer
+        open={editOpen}
+        plot={detail}
+        onClose={() => setEditOpen(false)}
+        onSaved={(updated) => void handlePlotSaved(updated)}
+      />
+
+      <HistoryDrawer
+        open={historyOpen}
+        plotId={detail?.id ?? null}
+        plotLabel={detail?.plot ?? detail?.plot_key ?? null}
+        onClose={() => setHistoryOpen(false)}
+      />
+
+      <DeleteRestoreDialog
+        open={deleteDialogOpen}
+        mode={detail?.deleted_at ? "restore" : "delete"}
+        plotId={detail?.id ?? null}
+        plotLabel={detail?.plot ?? detail?.plot_key ?? null}
+        onClose={() => setDeleteDialogOpen(false)}
+        onDone={(updated) => void handlePlotSaved(updated)}
       />
 
       <div className="relative flex-1 min-h-0">

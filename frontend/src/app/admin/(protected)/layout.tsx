@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { LogoutButton } from "@/components/admin/LogoutButton";
@@ -48,9 +49,25 @@ export default async function ProtectedAdminLayout({
       <div className="min-h-screen bg-bg">
         <header className="border-b border-border bg-surface">
           <div className="flex items-center justify-between gap-4 px-6 py-4">
-            <div>
-              <p className="text-xl font-bold text-ink">Mirpur DOHS Admin</p>
-              <p className="text-sm text-ink-muted">Signed in as {user.username}</p>
+            <div className="flex items-center gap-6">
+              <div>
+                <p className="text-xl font-bold text-ink">Mirpur DOHS Admin</p>
+                <p className="text-sm text-ink-muted">Signed in as {user.username}</p>
+              </div>
+              <nav aria-label="Admin navigation" className="flex items-center gap-2">
+                <Link
+                  href="/admin"
+                  className="inline-flex min-h-[48px] items-center rounded-card px-4 text-base font-semibold text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  Map
+                </Link>
+                <Link
+                  href="/admin/plots"
+                  className="inline-flex min-h-[48px] items-center rounded-card px-4 text-base font-semibold text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  Plots
+                </Link>
+              </nav>
             </div>
             <LogoutButton />
           </div>

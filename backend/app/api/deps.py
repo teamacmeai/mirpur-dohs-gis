@@ -22,7 +22,8 @@ def _verify_origin(request: Request) -> None:
     if not origin:
         return
     origin_host = urlparse(origin).netloc.lower()
-    request_host = request.headers.get("host", "").lower()
+    forwarded_host = request.headers.get("x-forwarded-host", "").split(",")[0].strip().lower()
+    request_host = forwarded_host or request.headers.get("host", "").lower()
     if not origin_host or origin_host != request_host:
         raise AppError(403, "FORBIDDEN", "Origin does not match host.")
 

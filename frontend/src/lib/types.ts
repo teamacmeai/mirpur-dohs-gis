@@ -92,3 +92,59 @@ export interface PlotFeatureCollection {
   type: "FeatureCollection";
   features: PlotFeature[];
 }
+
+/** PH-07 / PH-10: Paginated plot list row for the admin table */
+export interface PlotRow {
+  id: number;
+  plot_key: string | null;
+  plot: string | null;
+  name: string | null;
+  road: string | null;
+  avenue: string | null;
+  is_joint: boolean;
+  status_flags: string[];
+  deleted_at: string | null;
+}
+
+/** PH-07 / PH-10: Per-field audit history entry */
+export interface PlotHistoryItem {
+  id: number;
+  property_id: number;
+  changed_by: number | null;
+  source: string;
+  batch_id: number | null;
+  field: string;
+  old_value: string | null;
+  new_value: string | null;
+  reason: string | null;
+  changed_at: string;
+}
+
+export interface PlotCreateRequest {
+  plot?: string | null;
+  road?: string | null;
+  avenue?: string | null;
+  owners_flat?: string | null;
+  name?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  floors?: string | null;
+  apartments?: string | null;
+  joint_flag?: string | null;
+  joining_plots?: string | null;
+  plot_key?: string | null;
+  joint_members?: string[] | null;
+  reason?: string | null;
+}
+
+export interface PlotPatchRequest {
+  set: Record<string, string | null>;
+  revert: string[];
+  reason?: string | null;
+}
+
+export interface PlotDeleteRequest {
+  reason: string;
+}
+
+export type PlotListStatus = "active" | "deleted" | "all";
