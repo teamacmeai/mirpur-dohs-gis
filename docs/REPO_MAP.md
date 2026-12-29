@@ -6,9 +6,13 @@
 - `contracts/CONTRACTS.md`: Locked data, API, and UI contracts (C1-C6 v1).
 
 ## Infra & Root Config
-- `docker-compose.yml`: Defines `db` (PostGIS), `backend` (FastAPI), and `db_test` (test profile, tmpfs) with no host-published ports.
-- `backend/Dockerfile`: Slim Python 3.12 non-root container for the FastAPI backend.
-- `.env.example`: Template environment variables for local and production runs.
+- `docker-compose.yml`: Defines `db`, one-shot `migrate`, `backend`, `frontend` (only published port), and `db_test` (test profile, tmpfs) with healthchecks, `unless-stopped`, and log rotation.
+- `docker-compose.dev.yml`: Optional developer override publishing `db` (`127.0.0.1:5432`) and `backend` (`127.0.0.1:8000`).
+- `backend/Dockerfile`: Multi-stage slim Python 3.12 non-root container with healthcheck for the FastAPI backend.
+- `scripts/start.ps1`: Windows PowerShell launcher (`-Lan`, `-NoBuild`, `-Port`, `-CreateAdmin`, `-DryRun`) with `.env` secret generation and health wait.
+- `scripts/stop.ps1`: Windows PowerShell stopper (`-RemoveData` with typed `DELETE` confirmation, `-DryRun`).
+- `README.md`: Quick start, first-admin CLI, LAN hosting notes, `TRUST_PROXY`, `pg_dump` backup/restore, Excel walkthrough, and troubleshooting.
+- `.env.example`: Complete documented template environment variables for local and production runs.
 - `.gitattributes`: Enforces LF line endings for container-bound files.
 - `.dockerignore`: Excludes secrets, spreadsheets, caches, and build artifacts from Docker builds.
 
