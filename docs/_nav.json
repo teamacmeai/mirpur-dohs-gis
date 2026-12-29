@@ -1,0 +1,13 @@
+{
+  "sections": [
+    {
+      "title": "Project Reference",
+      "items": [
+        { "slug": "readme", "title": "Quick Start (README)", "file": "README.md" },
+        { "slug": "decisions", "title": "Decisions Log", "file": "docs/DECISIONS.md" },
+        { "slug": "contracts", "title": "Locked Contracts (C1-C6)", "file": "contracts/CONTRACTS.md" },
+        { "slug": "repo-map", "title": "Repository Map", "file": "docs/REPO_MAP.md" }
+      ]
+    }
+  ]
+}

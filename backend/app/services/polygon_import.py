@@ -107,7 +107,11 @@ def _check_crs(data: dict[str, Any]) -> None:
 def _first_coord_pair(coords: Any) -> tuple[float, float] | None:
     if not isinstance(coords, list) or not coords:
         return None
-    if isinstance(coords[0], int | float) and len(coords) >= 2 and isinstance(coords[1], int | float):
+    if (
+        isinstance(coords[0], int | float)
+        and len(coords) >= 2
+        and isinstance(coords[1], int | float)
+    ):
         return float(coords[0]), float(coords[1])
     return _first_coord_pair(coords[0])
 

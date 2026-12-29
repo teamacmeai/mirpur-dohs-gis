@@ -1,6 +1,6 @@
 FROM node:20-alpine AS deps
 WORKDIR /app
-COPY package.json ./
+COPY frontend/package.json ./
 RUN npm install --legacy-peer-deps --no-audit --no-fund
 
 FROM node:20-alpine AS builder
@@ -21,7 +21,7 @@ ARG NEXT_PUBLIC_MAP_MAX_BOUNDS=""
 ENV NEXT_PUBLIC_MAP_MAX_BOUNDS=${NEXT_PUBLIC_MAP_MAX_BOUNDS}
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
-COPY . .
+COPY frontend/ .
 RUN npm run build
 
 FROM node:20-alpine AS runner
@@ -35,6 +35,9 @@ RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
 
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --chown=nextjs:nodejs docs ./docs
+COPY --chown=nextjs:nodejs contracts ./contracts
+COPY --chown=nextjs:nodejs README.md ./README.md
 
 USER nextjs
 EXPOSE 3000

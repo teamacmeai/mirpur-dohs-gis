@@ -10,6 +10,7 @@ from psycopg.rows import dict_row
 from app.config import get_settings
 from app.repositories import admin_users
 from app.services.auth import hash_password, validate_password_length
+from app.services.docs_export import write_api_docs, write_db_docs
 from app.services.polygon_import import PolygonImportError, import_polygons
 
 
@@ -101,6 +102,18 @@ def cmd_import_polygons(
     print(report.format_text())
 
 
+def cmd_export_api_docs(output: str) -> None:
+    out = write_api_docs(Path(output))
+    print(f"Wrote API docs to {out}")
+
+
+def cmd_export_db_docs(output: str) -> None:
+    settings = get_settings()
+    with psycopg.connect(settings.DATABASE_URL, row_factory=dict_row) as conn:
+        out = write_db_docs(conn, Path(output))
+    print(f"Wrote database docs to {out}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Mirpur DOHS admin CLI")
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -132,7 +145,31 @@ def main(argv: list[str] | None = None) -> None:
         help="Confirm overwriting existing shapes (required for --mode replace-all)",
     )
 
+    p_api_docs = subparsers.add_parser(
+        "export-api-docs", help="Write docs/API.generated.md from the FastAPI route table"
+    )
+    p_api_docs.add_argument(
+        "--output",
+        default="docs/API.generated.md",
+        help="Output Markdown path (default: docs/API.generated.md)",
+    )
+
+    p_db_docs = subparsers.add_parser(
+        "export-db-docs", help="Write docs/DATABASE.generated.md from the live DB schema"
+    )
+    p_db_docs.add_argument(
+        "--output",
+        default="docs/DATABASE.generated.md",
+        help="Output Markdown path (default: docs/DATABASE.generated.md)",
+    )
+
     args = parser.parse_args(argv)
+    if args.command == "export-api-docs":
+        cmd_export_api_docs(args.output)
+        return
+    if args.command == "export-db-docs":
+        cmd_export_db_docs(args.output)
+        return
     if args.command == "import-polygons":
         cmd_import_polygons(
             args.file,

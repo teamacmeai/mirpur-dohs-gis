@@ -22,7 +22,11 @@ function buildCsp(nonce: string): string {
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (pathname.startsWith("/admin") && pathname !== "/admin/login") {
+  if (
+    (pathname.startsWith("/admin") && pathname !== "/admin/login") ||
+    pathname === "/docs" ||
+    pathname.startsWith("/docs/")
+  ) {
     const hasCookie = request.cookies.has(SESSION_COOKIE_NAME);
     if (!hasCookie) {
       const loginUrl = new URL("/admin/login", request.url);
@@ -41,6 +45,9 @@ export function middleware(request: NextRequest) {
     request: { headers: requestHeaders },
   });
   response.headers.set("Content-Security-Policy", csp);
+  if (pathname === "/docs" || pathname.startsWith("/docs/")) {
+    response.headers.set("X-Robots-Tag", "noindex");
+  }
   return response;
 }
 

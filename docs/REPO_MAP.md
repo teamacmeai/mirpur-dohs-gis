@@ -3,6 +3,7 @@
 ## Docs & Contracts
 - `docs/DECISIONS.md`: Product and architecture decisions (D1-D9).
 - `docs/REPO_MAP.md`: One-line index of modules, routes, and tables.
+- `docs/_nav.json`: Navigation order, sections, titles, and slugs for `/docs`.
 - `contracts/CONTRACTS.md`: Locked data, API, and UI contracts (C1-C6 v1).
 
 ## Infra & Root Config
@@ -44,7 +45,8 @@
 - `backend/app/api/plots.py`: Admin-only plot and empty C4 map routes on `admin_router`.
 - `backend/app/services/auth.py`: Argon2id hashing/verification (with dummy hash), min password length 12, HS256 JWT helpers.
 - `backend/app/services/ratelimit.py`: Per-process in-memory sliding-window rate limiter and `TRUST_PROXY`-aware client IP helper.
-- `backend/app/cli.py`: Admin account CLI (`create-admin`, `set-password`, `deactivate`) reading passwords via `getpass`.
+- `backend/app/cli.py`: Admin account CLI (`create-admin`, `set-password`, `deactivate`), `import-polygons`, `export-api-docs`, and `export-db-docs`.
+- `backend/app/services/docs_export.py`: Generators for `docs/API.generated.md` (route table) and `docs/DATABASE.generated.md` (live schema).
 - `backend/alembic/env.py`: Alembic runner reading `DATABASE_URL` as `postgresql+psycopg://`.
 - `backend/alembic/versions/0001_extensions.py`: Forward-only migration enabling `postgis` and `pg_trgm`.
 - `backend/alembic/versions/0002_core_tables.py`: Forward-only migration creating core tables, constraints, and indexes.
@@ -99,4 +101,7 @@
 - `frontend/src/lib/{importsApi,warningCatalog,importCopy}.ts`: Typed PH-05/PH-06 import API client, plain-English warning catalog (C1/C2/PH-03), and jargon-free copy helpers.
 - `frontend/src/components/imports/{ImportWizard,ReviewQueue}.tsx`: Guided 3-step Excel update wizard with "Past updates" and undo, plus grouped review queue linking to the map.
 - `frontend/src/app/admin/(protected)/{imports/page.tsx,review/page.tsx}`: Protected `/admin/imports` and `/admin/review` routes.
+- `frontend/src/lib/docs.ts`: Server-side loader for `_nav.json`, Markdown files (`docs/`, `contracts/`, `README.md`), outlines, search index, and `DOCS_ENABLED` check.
+- `frontend/src/components/docs/{DocsShell,MarkdownView}.tsx`: Admin docs layout (nav, search, outline, prev/next, mobile menu, print styles) and safe `react-markdown` renderer with copy buttons.
+- `frontend/src/app/docs/{layout.tsx,page.tsx,[...slug]/page.tsx}`: Guarded, `noindex`, `DOCS_ENABLED`-gated `/docs` routes.
 - `frontend/src/__tests__/`: Vitest tests for `displayValue`, `apiFetch`, UI primitives, login flow, middleware guard, public map, search, sidebar, URL selection sync, plot management, and Excel import/review/jargon lint.

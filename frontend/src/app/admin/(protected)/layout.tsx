@@ -85,6 +85,16 @@ export default async function ProtectedAdminLayout({
           </div>
         </header>
         <main className="w-full">{children}</main>
+        {process.env.DOCS_ENABLED !== "false" && (
+          <footer className="border-t border-border bg-surface px-6 py-3 text-right print:hidden">
+            <Link
+              href="/docs"
+              className="text-sm font-medium text-ink-muted hover:text-ink hover:underline"
+            >
+              Developer docs
+            </Link>
+          </footer>
+        )}
       </div>
     </AdminSessionWatcher>
   );
