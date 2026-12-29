@@ -66,6 +66,15 @@ body {
   animation-play-state: paused;
 }
 
+.plot-polygon {
+  cursor: pointer;
+  transition: fill-opacity 120ms ease, stroke-width 120ms ease, filter 120ms ease;
+}
+
+.plot-polygon--hover {
+  filter: drop-shadow(0 0 6px rgba(21, 128, 61, 0.7));
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

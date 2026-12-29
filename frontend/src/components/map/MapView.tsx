@@ -1,7 +1,7 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   MapContainer,
   ScaleControl,
@@ -169,10 +169,10 @@ export interface MapViewProps {
 }
 
 const LAYER_TOGGLES = [
-  { id: "boundary", label: "DOHS Boundary" },
-  { id: "plots", label: "Plots" },
-  { id: "roads", label: "Roads" },
-  { id: "avenues", label: "Avenues" },
+  { id: "boundary", label: "DOHS Boundary", enabled: false },
+  { id: "plots", label: "Plots", enabled: true },
+  { id: "roads", label: "Roads", enabled: false },
+  { id: "avenues", label: "Avenues", enabled: false },
 ] as const;
 
 export function MapView({
@@ -180,6 +180,7 @@ export function MapView({
   plotLayerProps,
   className = "h-full w-full",
 }: MapViewProps) {
+  const [plotsVisible, setPlotsVisible] = useState(true);
   const tileUrl = process.env.NEXT_PUBLIC_TILE_URL || DEFAULT_TILE_URL;
   const tileAttribution =
     process.env.NEXT_PUBLIC_TILE_ATTRIBUTION || DEFAULT_TILE_ATTRIBUTION;
@@ -235,7 +236,9 @@ export function MapView({
           bounds={maxBounds}
           fitMode={fitMode}
         />
-        {plotLayerProps ? <PlotLayer {...plotLayerProps} /> : null}
+        {plotLayerProps && (!showLayerPanel || plotsVisible) ? (
+          <PlotLayer {...plotLayerProps} />
+        ) : null}
       </MapContainer>
 
       {showLayerPanel ? (
@@ -244,23 +247,37 @@ export function MapView({
           className="absolute right-3 top-28 z-[400] w-56 rounded-card border border-border bg-surface p-3 shadow-card"
         >
           <p className="text-sm font-semibold text-ink">Map Layers</p>
-          <p className="mt-0.5 text-xs text-ink-muted">
-            Available when map shapes are added.
-          </p>
           <ul className="mt-2 space-y-2">
-            {LAYER_TOGGLES.map((layer) => (
-              <li key={layer.id}>
-                <label className="flex cursor-not-allowed items-center gap-2 text-sm text-ink-muted">
-                  <input
-                    type="checkbox"
-                    disabled
-                    aria-disabled="true"
-                    className="h-4 w-4 rounded border-border"
-                  />
-                  <span>{layer.label}</span>
-                </label>
-              </li>
-            ))}
+            {LAYER_TOGGLES.map((layer) => {
+              if (layer.id === "plots") {
+                return (
+                  <li key={layer.id}>
+                    <label className="flex cursor-pointer items-center gap-2 text-sm text-ink">
+                      <input
+                        type="checkbox"
+                        checked={plotsVisible}
+                        onChange={(e) => setPlotsVisible(e.target.checked)}
+                        className="h-4 w-4 rounded border-border accent-primary"
+                      />
+                      <span>{layer.label}</span>
+                    </label>
+                  </li>
+                );
+              }
+              return (
+                <li key={layer.id}>
+                  <label className="flex cursor-not-allowed items-center gap-2 text-sm text-ink-muted">
+                    <input
+                      type="checkbox"
+                      disabled
+                      aria-disabled="true"
+                      className="h-4 w-4 rounded border-border"
+                    />
+                    <span>{layer.label}</span>
+                  </label>
+                </li>
+              );
+            })}
           </ul>
         </aside>
       ) : null}

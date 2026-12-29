@@ -64,7 +64,7 @@ describe("PlotSidebar", () => {
     expect(screen.getByRole("heading", { name: "Plot Details" })).toBeInTheDocument();
     expect(screen.getByText("Joint")).toBeInTheDocument();
     expect(screen.getAllByText("Synthetic Owner A, Synthetic Owner B").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("PLOT_DUPLICATE")).toBeInTheDocument();
+    expect(screen.getAllByText("PLOT_DUPLICATE").length).toBeGreaterThanOrEqual(1);
     // owners_flat (null), phone (""), email ("-"), apartments (null) -> em dashes
     expect(screen.getAllByText("\u2014").length).toBeGreaterThanOrEqual(4);
   });

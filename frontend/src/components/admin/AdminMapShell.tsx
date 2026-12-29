@@ -11,6 +11,7 @@ import { PlotSearch } from "@/components/search/PlotSearch";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { apiFetch, ApiError } from "@/lib/api";
 import { SelectionProvider, useSelection } from "@/lib/selection";
+import { usePlotFeatures } from "@/lib/usePlotFeatures";
 import { useSummaries } from "@/lib/useSummaries";
 import type { PlotDetail } from "@/lib/types";
 
@@ -38,6 +39,7 @@ function AdminMapWorkspace({
     clearNotFoundPlotParam,
   } = useSelection();
 
+  const { collection: plotFeatures } = usePlotFeatures();
   const [detail, setDetail] = useState<PlotDetail | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
@@ -166,9 +168,8 @@ function AdminMapWorkspace({
         </div>
 
         <MapClientLoader
-          showLayerPanel
           plotLayerProps={{
-            collection: null,
+            collection: plotFeatures,
             summaries: byId,
             selectedId,
             hoveredId,

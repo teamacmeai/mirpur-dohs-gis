@@ -87,8 +87,8 @@
 - `frontend/src/app/page.tsx`: Plain public Leaflet basemap page with "Admin login" link and zero API calls (C3).
 - `frontend/src/app/admin/login/page.tsx`: Admin sign-in page with generic error copy.
 - `frontend/src/app/admin/(protected)/{layout,page}.tsx`: Server-side `/auth/me` session guard, admin header, and `/admin` split-map shell.
-- `frontend/src/lib/{selection.tsx,useSummaries.ts}`: C5 `SelectionProvider`/`useSelection` with URL sync, and single-fetch `/admin/plots/summary` hook.
-- `frontend/src/components/map/{MapView,PlotLayer,MapClientLoader}.tsx`: Client-only env-driven Leaflet map, empty C5 `PlotLayer` extension point, and `ssr:false` loader.
+- `frontend/src/lib/{selection.tsx,useSummaries.ts,usePlotFeatures.ts}`: C5 `SelectionProvider`/`useSelection` with URL sync, single-fetch `/admin/plots/summary`, and single-fetch `/admin/map/plots` hooks.
+- `frontend/src/components/map/{MapView,PlotLayer,plotStyles,MapClientLoader}.tsx`: Client-only env-driven Leaflet map, interactive SVG C5 `PlotLayer` with glow/tooltip/joint highlighting, style helpers, and `ssr:false` loader.
 - `frontend/src/components/search/PlotSearch.tsx`: Accessible client-side ARIA combobox over plot summaries (max 20 results).
 - `frontend/src/components/plot/{PlotSidebar,PlotHeader,PlotStats,JoiningPlots,PlotDetailsList,PlotTooltipCard}.tsx`: Property panel with `actions` slot and presentational tooltip card.
 - `frontend/src/components/admin/AdminMapShell.tsx`: Split-screen admin map workspace connecting summaries, selection, search, property panel, and plot management drawers/dialogs.
