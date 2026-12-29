@@ -38,6 +38,8 @@
 - `backend/app/api/imports.py`: Admin-only import routes (`POST/GET /api/v1/admin/imports`, `GET /{id}`, `/diff`, `/warnings`, `POST /{id}/apply|discard|undo`).
 - `backend/app/schemas/plots.py`: Pydantic schemas for admin plot summary, row, detail, history, pagination, and write requests.
 - `backend/app/repositories/plots.py`: DB repository for plot summary list, trigram search, history, geometry check, manual insert, and override updates.
+- `backend/app/repositories/plot_geometry.py`: PostGIS repository for `plot_geometry` validation (`ST_IsValid`/`ST_MakeValid`), upsert, and C4 map features.
+- `backend/app/services/polygon_import.py`: C4 GeoJSON polygon validation, EPSG:4326 CRS check, key matching, report, and idempotent import service.
 - `backend/app/services/plots.py`: Admin plot read/write service (validation, overrides, history, soft delete/restore, `recompute_property`).
 - `backend/app/api/plots.py`: Admin-only plot and empty C4 map routes on `admin_router`.
 - `backend/app/services/auth.py`: Argon2id hashing/verification (with dummy hash), min password length 12, HS256 JWT helpers.
@@ -73,6 +75,7 @@
 - `backend/tests/test_import_apply.py`: `@pytest.mark.db` tests for apply, idempotency, overrides, manual rows, `deactivate_missing`, rollback, discard, and undo.
 - `backend/tests/test_access.py`: Deny-by-default C3 route-table walk, 401 guard, deactivated-user, and `no-store` tests.
 - `backend/tests/test_plots.py`: `@pytest.mark.db` tests for summary/gzip, search, edit/revert/delete/restore, history, and `plot_key` conflicts.
+- `backend/tests/test_polygon_import.py`: `@pytest.mark.db` tests for polygon ingestion, matching report, invalid geometry, modes, dry-run, and C4 `/map/plots`.
 
 ## Frontend Modules & Tests
 - `frontend/next.config.mjs`: Standalone Next.js config, `/api/:path*` rewrite via `BACKEND_INTERNAL_URL`, and security headers.

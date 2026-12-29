@@ -12,6 +12,7 @@ __pycache__/
 .ruff_cache/
 dist/
 build/
+data/
 *.log
 pgdata/
 db_data/

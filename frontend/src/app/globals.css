@@ -41,6 +41,31 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+@keyframes headline-scroll {
+  0%, 15% {
+    transform: translateX(0);
+  }
+  85%, 100% {
+    transform: translateX(var(--scroll-distance, 0px));
+  }
+}
+
+.headline-marquee {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.headline-marquee-text {
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform;
+  animation: headline-scroll 10s linear infinite alternate;
+}
+
+.headline-marquee:hover .headline-marquee-text {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -49,5 +74,11 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .headline-marquee {
+    overflow-x: auto;
+  }
+  .headline-marquee-text {
+    animation: none;
   }
 }

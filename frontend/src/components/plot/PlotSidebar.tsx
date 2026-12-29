@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { Chip } from "@/components/ui/Chip";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { displayValue } from "@/lib/format";
 import type { PlotDetail, PlotSummary } from "@/lib/types";
 import { JoiningPlots } from "./JoiningPlots";
 import { PlotDetailsList } from "./PlotDetailsList";
-import { PlotHeader } from "./PlotHeader";
-import { PlotStats } from "./PlotStats";
 
 export interface PlotSidebarProps {
   open: boolean;
@@ -25,6 +25,66 @@ export interface PlotSidebarProps {
   actions?: ReactNode;
   /** Element to return focus to when closing the panel. */
   returnFocusRef?: React.RefObject<HTMLElement | null>;
+}
+
+/** Displays text that scrolls horizontally like a news headline when it overflows. */
+function MarqueeValue({ value, className = "" }: { value: string; className?: string }) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const textRef = useRef<HTMLSpanElement | null>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    const text = textRef.current;
+    if (!container || !text) return;
+
+    const update = () => {
+      const overflow = text.scrollWidth - container.clientWidth;
+      if (overflow > 4) {
+        text.style.setProperty("--scroll-distance", `-${overflow + 12}px`);
+        text.classList.add("headline-marquee-text");
+      } else {
+        text.style.removeProperty("--scroll-distance");
+        text.classList.remove("headline-marquee-text");
+      }
+    };
+
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [value]);
+
+  return (
+    <div ref={containerRef} className={`headline-marquee ${className}`} title={value}>
+      <span ref={textRef} className="inline-block whitespace-nowrap">
+        {value}
+      </span>
+    </div>
+  );
+}
+
+function CompactField({
+  label,
+  value,
+  marquee = false,
+}: {
+  label: string;
+  value: string;
+  marquee?: boolean;
+}) {
+  return (
+    <div className="min-w-0 rounded-card border border-border bg-bg px-3 py-2">
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+        {label}
+      </p>
+      {marquee ? (
+        <MarqueeValue value={value} className="mt-0.5 text-sm font-semibold text-ink" />
+      ) : (
+        <p className="mt-0.5 truncate text-sm font-semibold text-ink" title={value}>
+          {value}
+        </p>
+      )}
+    </div>
+  );
 }
 
 export function PlotSidebar({
@@ -82,19 +142,25 @@ export function PlotSidebar({
     <aside
       aria-label="Plot details"
       aria-live="polite"
-      className="fixed inset-x-0 bottom-0 z-[450] flex max-h-[92vh] min-h-[60vh] flex-col overflow-hidden rounded-t-card border-t border-border bg-surface shadow-panel md:static md:h-full md:max-h-none md:min-h-0 md:w-[400px] md:shrink-0 md:rounded-none md:border-r md:border-t-0 md:shadow-none"
+      className="fixed inset-x-0 bottom-0 z-[450] flex max-h-[92vh] min-h-[60vh] flex-col overflow-hidden rounded-t-card border-t border-border bg-surface shadow-panel md:static md:h-full md:max-h-none md:min-h-0 md:w-[520px] md:shrink-0 md:rounded-none md:border-r md:border-t-0 md:shadow-none"
     >
-      <div className="flex-1 overflow-y-auto p-5">
+      <div className="flex-1 overflow-y-auto p-4">
         {loading ? (
-          <div className="space-y-4" role="status" aria-label="Loading plot details">
-            <Skeleton className="h-8 w-2/3" />
-            <Skeleton className="h-5 w-1/2" />
+          <div className="space-y-3" role="status" aria-label="Loading plot details">
             <div className="grid grid-cols-3 gap-2">
-              <Skeleton className="h-20" />
-              <Skeleton className="h-20" />
-              <Skeleton className="h-20" />
+              <Skeleton className="h-14" />
+              <Skeleton className="h-14" />
+              <Skeleton className="h-14" />
             </div>
-            <Skeleton className="h-48 w-full" />
+            <div className="grid grid-cols-2 gap-2">
+              <Skeleton className="h-14" />
+              <Skeleton className="h-14" />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <Skeleton className="h-14" />
+              <Skeleton className="h-14" />
+            </div>
+            <Skeleton className="h-14 w-full" />
           </div>
         ) : error ? (
           <ErrorState
@@ -124,29 +190,106 @@ export function PlotSidebar({
             />
           </div>
         ) : plot ? (
-          <div className="space-y-4">
-            <PlotHeader
-              plot={plot.plot}
-              plotKey={plot.plot_key}
-              road={plot.road}
-              avenue={plot.avenue}
-              landOwner={plot.land_owner}
-              isJoint={plot.is_joint}
-              onClose={onClose}
-              headingRef={headingRef}
-            />
+          <div className="space-y-3">
+            {/* Header bar with title and close button */}
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2">
+                <h2
+                  ref={headingRef}
+                  tabIndex={-1}
+                  className="text-base font-bold text-ink focus:outline-none"
+                >
+                  Plot Details
+                </h2>
+                <Chip tone={plot.deleted_at ? "red" : "green"}>
+                  {plot.deleted_at ? "Deleted" : "Active"}
+                </Chip>
+                {plot.is_joint ? <Chip tone="blue">Joint</Chip> : null}
+                {plot.status_flags.map((flag) => (
+                  <Chip key={flag} tone="amber">
+                    {flag}
+                  </Chip>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close property panel"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-card border border-border bg-surface text-lg text-ink hover:bg-bg focus:outline-none focus:ring-2 focus:ring-primary"
+              >
+                &times;
+              </button>
+            </div>
 
-            <PlotStats
-              floors={plot.floors}
-              apartments={plot.apartments}
-              isJoint={plot.is_joint}
-            />
+            {/* Row 1: Plot No, Road No, Avenue */}
+            <div className="grid grid-cols-3 gap-2">
+              <CompactField
+                label="Plot No"
+                value={displayValue(plot.plot ?? plot.plot_key)}
+              />
+              <CompactField label="Road No" value={displayValue(plot.road)} />
+              <CompactField label="Avenue" value={displayValue(plot.avenue)} />
+            </div>
 
-            <JoiningPlots
-              members={plot.joint_members}
-              byKey={byKey}
-              onSelectPlot={onSelectPlot}
-            />
+            {/* Row 2: Land Owner (marquee), Owners Flat */}
+            <div className="grid grid-cols-2 gap-2">
+              <CompactField
+                label="Land Owner"
+                value={displayValue(plot.land_owner)}
+                marquee
+              />
+              <CompactField
+                label="Owners Flat"
+                value={displayValue(plot.owners_flat)}
+              />
+            </div>
+
+            {/* Row 3: Phone Number (marquee), Email (marquee) */}
+            <div className="grid grid-cols-2 gap-2">
+              <CompactField
+                label="Phone Number"
+                value={displayValue(plot.phone)}
+                marquee
+              />
+              <CompactField
+                label="Email"
+                value={displayValue(plot.email)}
+                marquee
+              />
+            </div>
+
+            {/* Row 4: Floors, Apartments, Joint Plot Status */}
+            <div className="grid grid-cols-3 gap-2">
+              <CompactField label="Floors" value={displayValue(plot.floors)} />
+              <CompactField
+                label="Apartments"
+                value={displayValue(plot.apartments)}
+              />
+              <CompactField
+                label="Joint Plot Status"
+                value={displayValue(plot.joint_flag ?? (plot.is_joint ? "Yes" : "No"))}
+              />
+            </div>
+
+            {/* Row 5: Joining Plots */}
+            <div className="rounded-card border border-border bg-bg px-3 py-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+                Joining Plots
+              </p>
+              {plot.joint_members.length > 0 ? (
+                <div className="mt-1">
+                  <JoiningPlots
+                    members={plot.joint_members}
+                    byKey={byKey}
+                    onSelectPlot={onSelectPlot}
+                  />
+                </div>
+              ) : (
+                <p className="mt-0.5 text-sm font-semibold text-ink">
+                  {displayValue(plot.joining_plots)}
+                </p>
+              )}
+            </div>
 
             <PlotDetailsList plot={plot} />
           </div>
@@ -154,7 +297,7 @@ export function PlotSidebar({
       </div>
 
       {actions ? (
-        <div className="border-t border-border bg-surface p-4">{actions}</div>
+        <div className="border-t border-border bg-surface p-3">{actions}</div>
       ) : null}
     </aside>
   );

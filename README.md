@@ -98,6 +98,37 @@ Store backups securely; they contain sensitive property owner information.
 5. Keep **Remove missing plots** off unless you intentionally want missing rows marked deleted.
 6. Confirm and apply. You can review past updates and undo the latest applied update from the same page.
 
+## Preparing polygons in QGIS
+
+Before importing polygons into the system, prepare the layer in QGIS and export it as an EPSG:4326 GeoJSON file.
+
+### Hand-off checklist
+1. Draw **one polygon per plot** (multi-part plots should be a single `MultiPolygon`).
+2. Turn **snapping on** so neighbouring plots share clean edges without gaps or overlaps.
+3. Store the plot number as a **text** field named `plot_no` (or `plot_key` / `plot`) so leading zeros survive.
+4. Run **Vector > Geometry Tools > Check Validity** and fix any reported errors.
+5. Run the **Topology Checker** to confirm there are no overlapping or invalid polygons.
+6. Export using **Layer > Export > Save Features As...**, set Format to **GeoJSON**, and set CRS strictly to **EPSG:4326 - WGS 84**. Files in any other CRS are rejected (never reprojected silently).
+
+### Preview and import
+Place the exported file in `./private/` (ignored by Git) and run a dry-run first to inspect the matching report without writing to the database:
+
+```powershell
+docker compose run --rm -v "${PWD}/private:/data:ro" backend python -m app.cli import-polygons /data/<file>.geojson --dry-run
+```
+
+To load the polygons once the report looks clean:
+
+```powershell
+docker compose run --rm -v "${PWD}/private:/data:ro" backend python -m app.cli import-polygons /data/<file>.geojson
+```
+
+Optional flags:
+- `--make-valid` — repair invalid geometries using PostGIS `ST_MakeValid`.
+- `--mode fill-missing` *(default)* — only fill plots that have no shape yet; never touch existing shapes.
+- `--mode update-imported` — also replace shapes whose last source was `qgis_import`; shapes edited in the app (`source='app'`) are skipped and listed.
+- `--mode replace-all --yes` — replace every matched shape (requires `--yes`).
+
 ## Troubleshooting
 
 - **Docker daemon not running:** Open Docker Desktop and wait until it shows running, then re-run `.\scripts\start.ps1`.

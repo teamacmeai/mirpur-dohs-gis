@@ -11,6 +11,7 @@ from psycopg import Connection
 
 from app.domain.plot_key import normalize_plot_key
 from app.errors import AppError
+from app.repositories import plot_geometry as geom_repo
 from app.repositories import plots as plots_repo
 from app.repositories import properties_write
 from app.schemas.plots import (
@@ -248,6 +249,11 @@ def list_plots(
         page=page,
         page_size=page_size,
     )
+
+
+def get_map_plots(conn: Connection[dict[str, Any]]) -> dict[str, Any]:
+    features = geom_repo.list_map_features(conn)
+    return {"type": "FeatureCollection", "features": features}
 
 
 def get_plot_detail(conn: Connection[dict[str, Any]], property_id: int) -> PlotDetail:

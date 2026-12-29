@@ -75,9 +75,9 @@ describe("PlotActions", () => {
         onDeleteOrRestore={vi.fn()}
       />
     );
-    expect(screen.getByRole("button", { name: "Edit Property" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "View History" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Delete Property" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Edit" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "History" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Delete" })).toBeTruthy();
     expect(screen.queryByText(/floor/i)).toBeNull();
   });
 
@@ -91,9 +91,9 @@ describe("PlotActions", () => {
       />
     );
     expect(
-      (screen.getByRole("button", { name: "Edit Property" }) as HTMLButtonElement).disabled
+      (screen.getByRole("button", { name: "Edit" }) as HTMLButtonElement).disabled
     ).toBe(true);
-    expect(screen.getByRole("button", { name: "Restore Property" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Restore" })).toBeTruthy();
   });
 });
 

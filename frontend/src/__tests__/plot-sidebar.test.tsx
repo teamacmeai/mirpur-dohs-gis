@@ -61,8 +61,8 @@ describe("PlotSidebar", () => {
       />
     );
 
-    expect(screen.getByRole("heading", { name: "430/A" })).toBeInTheDocument();
-    expect(screen.getByText("Joint plot")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Plot Details" })).toBeInTheDocument();
+    expect(screen.getByText("Joint")).toBeInTheDocument();
     expect(screen.getAllByText("Synthetic Owner A, Synthetic Owner B").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("PLOT_DUPLICATE")).toBeInTheDocument();
     // owners_flat (null), phone (""), email ("-"), apartments (null) -> em dashes
@@ -94,7 +94,7 @@ describe("PlotSidebar", () => {
     }
 
     render(<Harness />);
-    expect(screen.getByRole("heading", { name: "430/A" })).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "Plot Details" })).toHaveFocus();
     await user.keyboard("{Escape}");
     expect(screen.getByRole("button", { name: "Open trigger" })).toHaveFocus();
   });

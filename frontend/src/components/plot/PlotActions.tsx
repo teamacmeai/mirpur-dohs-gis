@@ -21,26 +21,44 @@ export function PlotActions({
 }: PlotActionsProps) {
   return (
     <div className="space-y-2" aria-label="Quick actions">
-      <p className="text-sm font-semibold text-ink-muted">Quick Actions</p>
-      <div className="grid grid-cols-1 gap-2">
+      <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+        Quick Actions
+      </p>
+      <div className="grid grid-cols-3 gap-2">
         <Button
           variant="primary"
           fullWidth
           onClick={onEdit}
           disabled={isDeleted}
+          className="px-2 text-sm"
         >
-          Edit Property
+          Edit
         </Button>
-        <Button variant="amber" fullWidth onClick={onViewHistory}>
-          View History
+        <Button
+          variant="amber"
+          fullWidth
+          onClick={onViewHistory}
+          className="px-2 text-sm"
+        >
+          History
         </Button>
         {isDeleted ? (
-          <Button variant="secondary" fullWidth onClick={onDeleteOrRestore}>
-            Restore Property
+          <Button
+            variant="secondary"
+            fullWidth
+            onClick={onDeleteOrRestore}
+            className="px-2 text-sm"
+          >
+            Restore
           </Button>
         ) : (
-          <Button variant="danger" fullWidth onClick={onDeleteOrRestore}>
-            Delete Property
+          <Button
+            variant="danger"
+            fullWidth
+            onClick={onDeleteOrRestore}
+            className="px-2 text-sm"
+          >
+            Delete
           </Button>
         )}
       </div>

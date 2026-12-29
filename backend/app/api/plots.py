@@ -76,9 +76,11 @@ def get_plot_history(
 
 
 @admin_router.get("/map/plots")
-def get_map_plots() -> dict[str, Any]:
-    """Empty C4 FeatureCollection until polygon ingestion in PH-13."""
-    return {"type": "FeatureCollection", "features": []}
+def get_map_plots(
+    conn: Annotated[Connection[dict[str, Any]], Depends(get_conn)],
+) -> dict[str, Any]:
+    """Return C4 FeatureCollection with properties { id, plot_key } only."""
+    return plots_service.get_map_plots(conn)
 
 
 @admin_router.post("/plots", response_model=PlotDetail, status_code=201)
