@@ -7,6 +7,8 @@ import type { PlotDetail } from "@/lib/types";
 
 export interface PlotDetailsListProps {
   plot: PlotDetail;
+  effectiveIsJoint?: boolean;
+  effectiveJointMembers?: string[];
 }
 
 function formatUpdatedAt(iso: string | null | undefined): string {
@@ -16,8 +18,21 @@ function formatUpdatedAt(iso: string | null | undefined): string {
   return d.toLocaleString();
 }
 
-export function PlotDetailsList({ plot }: PlotDetailsListProps) {
+export function PlotDetailsList({
+  plot,
+  effectiveIsJoint,
+  effectiveJointMembers,
+}: PlotDetailsListProps) {
   const isDeleted = Boolean(plot.deleted_at);
+  const isJoint = effectiveIsJoint ?? plot.is_joint;
+  const jointMembers = effectiveJointMembers ?? plot.joint_members;
+  const jointStatusText = isJoint
+    ? "Yes"
+    : displayValue(plot.joint_flag ?? "No");
+  const joiningPlotsText =
+    jointMembers.length > 0
+      ? jointMembers.join(", ")
+      : displayValue(plot.joining_plots);
 
   return (
     <section aria-label="Property details">
@@ -36,11 +51,11 @@ export function PlotDetailsList({ plot }: PlotDetailsListProps) {
         <FieldRow label="Apartments" value={displayValue(plot.apartments)} />
         <FieldRow
           label="Joint Plot?"
-          value={displayValue(plot.joint_flag ?? (plot.is_joint ? "Yes" : "No"))}
+          value={jointStatusText}
         />
         <FieldRow
           label="Joining Plots"
-          value={displayValue(plot.joining_plots)}
+          value={joiningPlotsText}
         />
         <div className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-start sm:justify-between">
           <dt className="text-sm text-ink-muted">Status</dt>

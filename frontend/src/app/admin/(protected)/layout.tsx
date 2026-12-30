@@ -79,22 +79,20 @@ export default async function ProtectedAdminLayout({
                 >
                   Update data from Excel
                 </Link>
+                {process.env.DOCS_ENABLED !== "false" && (
+                  <Link
+                    href="/docs"
+                    className="inline-flex min-h-[48px] items-center rounded-card px-4 text-base font-semibold text-ink-muted hover:bg-bg hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    Developer docs
+                  </Link>
+                )}
               </nav>
             </div>
             <LogoutButton />
           </div>
         </header>
         <main className="w-full">{children}</main>
-        {process.env.DOCS_ENABLED !== "false" && (
-          <footer className="border-t border-border bg-surface px-6 py-3 text-right print:hidden">
-            <Link
-              href="/docs"
-              className="text-sm font-medium text-ink-muted hover:text-ink hover:underline"
-            >
-              Developer docs
-            </Link>
-          </footer>
-        )}
       </div>
     </AdminSessionWatcher>
   );

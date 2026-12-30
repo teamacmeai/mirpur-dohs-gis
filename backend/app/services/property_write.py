@@ -33,8 +33,43 @@ def recompute_property(row: Mapping[str, Any]) -> dict[str, Any]:
 
     raw_overrides = row.get("overrides")
     overrides: Mapping[str, Any] = raw_overrides if isinstance(raw_overrides, Mapping) else {}
+
+    effective_raw = RawRow(
+        row_number=int(row.get("row_number") or 1),
+        raw_plot=overrides["plot"] if "plot" in overrides else row.get("raw_plot"),
+        raw_road=overrides["road"] if "road" in overrides else row.get("raw_road"),
+        raw_avenue=overrides["avenue"] if "avenue" in overrides else row.get("raw_avenue"),
+        raw_owners_flat=(
+            overrides["owners_flat"] if "owners_flat" in overrides else row.get("raw_owners_flat")
+        ),
+        raw_name=overrides["name"] if "name" in overrides else row.get("raw_name"),
+        raw_phone=overrides["phone"] if "phone" in overrides else row.get("raw_phone"),
+        raw_email=overrides["email"] if "email" in overrides else row.get("raw_email"),
+        raw_floors=overrides["floors"] if "floors" in overrides else row.get("raw_floors"),
+        raw_apartments=(
+            overrides["apartments"] if "apartments" in overrides else row.get("raw_apartments")
+        ),
+        raw_joint_plot=(
+            overrides["joint_flag"] if "joint_flag" in overrides else row.get("raw_joint_flag")
+        ),
+        raw_joining_plots=(
+            overrides["joining_plots"]
+            if "joining_plots" in overrides
+            else row.get("raw_joining_plots")
+        ),
+    )
+    eff_derived = derive(effective_raw)
+
     effective_plot_key: str | None = (
-        overrides["plot_key"] if "plot_key" in overrides else derived.plot_key
+        overrides["plot_key"] if "plot_key" in overrides else eff_derived.plot_key
+    )
+    effective_is_joint: bool = (
+        bool(overrides["is_joint"]) if "is_joint" in overrides else eff_derived.is_joint
+    )
+    effective_joint_members: list[str] = (
+        list(overrides["joint_members"])
+        if "joint_members" in overrides and overrides["joint_members"] is not None
+        else eff_derived.joint_members
     )
 
     view_input: dict[str, Any] = {
@@ -49,9 +84,9 @@ def recompute_property(row: Mapping[str, Any]) -> dict[str, Any]:
         "raw_apartments": raw.raw_apartments,
         "raw_joint_plot": raw.raw_joint_plot,
         "raw_joining_plots": raw.raw_joining_plots,
-        "plot_key": derived.plot_key,
-        "is_joint": derived.is_joint,
-        "joint_members": derived.joint_members,
+        "plot_key": eff_derived.plot_key,
+        "is_joint": effective_is_joint,
+        "joint_members": effective_joint_members,
         "overrides": overrides,
     }
     eff = effective_view(view_input)
@@ -60,8 +95,8 @@ def recompute_property(row: Mapping[str, Any]) -> dict[str, Any]:
     return {
         "plot_key_derived": derived.plot_key,
         "plot_key": effective_plot_key,
-        "is_joint": derived.is_joint,
-        "joint_members": derived.joint_members,
-        "status_flags": derived.status_flags,
+        "is_joint": effective_is_joint,
+        "joint_members": effective_joint_members,
+        "status_flags": eff_derived.status_flags,
         "search_text": search_text,
     }

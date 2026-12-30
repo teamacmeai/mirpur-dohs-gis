@@ -7,6 +7,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { displayValue } from "@/lib/format";
 import type { PlotDetail, PlotSummary } from "@/lib/types";
+import { getJointMemberIds } from "@/components/map/plotStyles";
 import { JoiningPlots } from "./JoiningPlots";
 import { PlotDetailsList } from "./PlotDetailsList";
 
@@ -138,6 +139,23 @@ export function PlotSidebar({
     return null;
   }
 
+  // Derive symmetric joint group so plots 2..4 also show the join in the sidebar.
+  const summariesById = new Map<number, PlotSummary>();
+  byKey.forEach((s) => summariesById.set(s.id, s));
+  const linkedIds = plot ? getJointMemberIds(plot.id, summariesById) : new Set<number>();
+  const linkedKeys = Array.from(linkedIds)
+    .map((id) => summariesById.get(id)?.plot_key)
+    .filter((k): k is string => Boolean(k));
+  const effectiveJointMembers = plot
+    ? Array.from(new Set([...plot.joint_members, ...linkedKeys]))
+    : [];
+  const effectiveIsJoint = plot ? plot.is_joint || effectiveJointMembers.length > 0 : false;
+  const effectiveJointStatus = plot
+    ? effectiveIsJoint
+      ? "Yes"
+      : displayValue(plot.joint_flag ?? "No")
+    : "";
+
   return (
     <aside
       aria-label="Plot details"
@@ -204,7 +222,7 @@ export function PlotSidebar({
                 <Chip tone={plot.deleted_at ? "red" : "green"}>
                   {plot.deleted_at ? "Deleted" : "Active"}
                 </Chip>
-                {plot.is_joint ? <Chip tone="blue">Joint</Chip> : null}
+                {effectiveIsJoint ? <Chip tone="blue">Joint</Chip> : null}
                 {plot.status_flags.map((flag) => (
                   <Chip key={flag} tone="amber">
                     {flag}
@@ -267,7 +285,7 @@ export function PlotSidebar({
               />
               <CompactField
                 label="Joint Plot Status"
-                value={displayValue(plot.joint_flag ?? (plot.is_joint ? "Yes" : "No"))}
+                value={effectiveJointStatus}
               />
             </div>
 
@@ -276,10 +294,10 @@ export function PlotSidebar({
               <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
                 Joining Plots
               </p>
-              {plot.joint_members.length > 0 ? (
+              {effectiveJointMembers.length > 0 ? (
                 <div className="mt-1">
                   <JoiningPlots
-                    members={plot.joint_members}
+                    members={effectiveJointMembers}
                     byKey={byKey}
                     onSelectPlot={onSelectPlot}
                   />
@@ -291,7 +309,11 @@ export function PlotSidebar({
               )}
             </div>
 
-            <PlotDetailsList plot={plot} />
+            <PlotDetailsList
+              plot={plot}
+              effectiveIsJoint={effectiveIsJoint}
+              effectiveJointMembers={effectiveJointMembers}
+            />
           </div>
         ) : null}
       </div>
