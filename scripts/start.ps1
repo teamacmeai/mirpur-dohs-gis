@@ -1,3 +1,10 @@
+<#
+Prerequisites before using -Lan:
+  1. Set the Wi-Fi/Ethernet network profile to Private (Settings -> Network & internet).
+  2. Allow inbound TCP on the app port (default 3000) in Windows Firewall (Admin PowerShell):
+     New-NetFirewallRule -DisplayName "Mirpur DOHS GIS (LAN)" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -Profile Private
+  3. Ensure client devices are on the same local subnet (ignore virtual WSL/Hyper-V adapters).
+#>
 [CmdletBinding()]
 param(
     [switch]$Lan,
@@ -185,6 +192,13 @@ try {
             foreach ($ip in $lanIps) {
                 Write-Host ("  http://" + $ip + ":" + $effectivePort)
             }
+            Write-Host ""
+            Write-Host "LAN checklist (if other devices cannot connect):"
+            Write-Host "  1. Use your real Wi-Fi/Ethernet IP (ignore virtual WSL/Hyper-V adapters)."
+            Write-Host "  2. Set this PC's network profile to Private in Windows Settings."
+            Write-Host ("  3. Allow TCP port " + $effectivePort + " inbound in Windows Firewall (Admin PowerShell):")
+            Write-Host ("     New-NetFirewallRule -DisplayName ""Mirpur DOHS GIS (LAN)"" -Direction Inbound -Protocol TCP -LocalPort " + $effectivePort + " -Action Allow -Profile Private")
+            Write-Host "  4. Confirm client devices are on the same subnet (no router AP/client isolation)."
         } else {
             Write-Host "LAN mode enabled, but no non-loopback IPv4 address was detected."
         }
