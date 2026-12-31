@@ -1,9 +1,10 @@
-import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { LogoutButton } from "@/components/admin/LogoutButton";
 import { AdminSessionWatcher } from "@/components/admin/AdminSessionWatcher";
+import { AdminNavLinks } from "@/components/admin/AdminNavLinks";
 import type { AdminUser } from "@/lib/types";
+import logo from "../../../../assets/logo.png";
 
 const SESSION_COOKIE_NAME = "dohs_session";
 
@@ -47,47 +48,22 @@ export default async function ProtectedAdminLayout({
   return (
     <AdminSessionWatcher>
       <div className="min-h-screen bg-bg">
-        <header className="border-b border-border bg-surface">
+        <header className="border-b-[3px] border-brass bg-navy text-white">
           <div className="flex items-center justify-between gap-4 px-6 py-4">
             <div className="flex items-center gap-6">
-              <div>
-                <p className="text-xl font-bold text-ink">Mirpur DOHS Admin</p>
-                <p className="text-sm text-ink-muted">Signed in as {user.username}</p>
+              <div className="flex items-center gap-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={logo.src}
+                  alt="Mirpur DOHS logo"
+                  className="h-10 w-10 shrink-0 rounded-control object-contain"
+                />
+                <div>
+                  <p className="text-xl font-semibold text-white">Mirpur DOHS Admin</p>
+                  <p className="text-sm text-navy-50">Signed in as {user.username}</p>
+                </div>
               </div>
-              <nav aria-label="Admin navigation" className="flex flex-wrap items-center gap-2">
-                <Link
-                  href="/admin"
-                  className="inline-flex min-h-[48px] items-center rounded-card px-4 text-base font-semibold text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  Map
-                </Link>
-                <Link
-                  href="/admin/plots"
-                  className="inline-flex min-h-[48px] items-center rounded-card px-4 text-base font-semibold text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  Plots
-                </Link>
-                <Link
-                  href="/admin/review"
-                  className="inline-flex min-h-[48px] items-center rounded-card px-4 text-base font-semibold text-ink hover:bg-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  Review
-                </Link>
-                <Link
-                  href="/admin/imports"
-                  className="inline-flex min-h-[48px] items-center rounded-card bg-primary px-5 text-base font-semibold text-white hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  Update data from Excel
-                </Link>
-                {process.env.DOCS_ENABLED !== "false" && (
-                  <Link
-                    href="/docs"
-                    className="inline-flex min-h-[48px] items-center rounded-card px-4 text-base font-semibold text-ink-muted hover:bg-bg hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  >
-                    Developer docs
-                  </Link>
-                )}
-              </nav>
+              <AdminNavLinks docsEnabled={process.env.DOCS_ENABLED !== "false"} />
             </div>
             <LogoutButton />
           </div>

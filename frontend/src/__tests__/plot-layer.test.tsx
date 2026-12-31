@@ -198,12 +198,15 @@ describe("plotStyles", () => {
     const joint = getPlotStyle("joint");
 
     expect(def.weight).toBe(1);
-    expect(hover.color).toBe("#15803d");
-    expect(hover.fillOpacity).toBe(0.25);
+    expect(def.fillOpacity).toBe(0.1);
+    expect(hover.color).toBe("var(--map-plot-hover-stroke)");
+    expect(hover.fillColor).toBe("var(--map-plot-hover-fill)");
+    expect(hover.fillOpacity).toBe(0.28);
     expect(hover.className).toContain("plot-polygon--hover");
-    expect(selected.color).toBe("#2563eb");
+    expect(selected.color).toBe("var(--map-plot-selected-stroke)");
     expect(selected.weight).toBe(3);
-    expect(selected.fillOpacity).toBe(0.35);
+    expect(selected.fillOpacity).toBe(0.2);
+    expect(joint.weight).toBe(1.5);
     expect(joint.dashArray).toBe("6 4");
   });
 
@@ -314,8 +317,8 @@ describe("PlotLayer", () => {
       />
     );
 
-    expect(layerStyles.get(1)).toMatchObject({ color: "#2563eb", weight: 3 });
-    expect(layerStyles.get(2)).toMatchObject({ dashArray: "6 4", color: "#d97706" });
+    expect(layerStyles.get(1)).toMatchObject({ color: "var(--map-plot-selected-stroke)", weight: 3 });
+    expect(layerStyles.get(2)).toMatchObject({ dashArray: "6 4", color: "var(--map-plot-joint-stroke)" });
     expect(mockFitBounds).toHaveBeenCalledTimes(1);
   });
 

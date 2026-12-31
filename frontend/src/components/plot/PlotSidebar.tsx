@@ -67,20 +67,22 @@ function CompactField({
   label,
   value,
   marquee = false,
+  className = "bg-bg",
 }: {
   label: string;
   value: string;
   marquee?: boolean;
+  className?: string;
 }) {
   return (
-    <div className="min-w-0 rounded-card border border-border bg-bg px-3 py-2">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+    <div className={`min-w-0 rounded-card border border-border px-3 py-2 ${className}`}>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
         {label}
       </p>
       {marquee ? (
-        <MarqueeValue value={value} className="mt-0.5 text-sm font-semibold text-ink" />
+        <MarqueeValue value={value} className="mt-0.5 text-sm font-semibold tabular-nums text-ink" />
       ) : (
-        <p className="mt-0.5 truncate text-sm font-semibold text-ink" title={value}>
+        <p className="mt-0.5 truncate text-sm font-semibold tabular-nums text-ink" title={value}>
           {value}
         </p>
       )}
@@ -209,44 +211,61 @@ export function PlotSidebar({
           </div>
         ) : plot ? (
           <div className="space-y-3">
-            {/* Header bar with title and close button */}
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-2">
-                <h2
-                  ref={headingRef}
-                  tabIndex={-1}
-                  className="text-base font-bold text-ink focus:outline-none"
-                >
-                  Plot Details
-                </h2>
-                <Chip tone={plot.deleted_at ? "red" : "green"}>
-                  {plot.deleted_at ? "Deleted" : "Active"}
-                </Chip>
-                {effectiveIsJoint ? <Chip tone="blue">Joint</Chip> : null}
-                {plot.status_flags.map((flag) => (
-                  <Chip key={flag} tone="amber">
-                    {flag}
-                  </Chip>
-                ))}
-              </div>
+            {/* Dossier header strip matching navbar */}
+            <div className="-mx-4 -mt-4 flex items-center justify-between gap-2 border-b-2 border-brass bg-navy px-4 py-3 text-white">
+              <h2
+                ref={headingRef}
+                tabIndex={-1}
+                className="text-base font-semibold tracking-wide text-white focus:outline-none"
+              >
+                Plot Details
+              </h2>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close property panel"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-card border border-border bg-surface text-lg text-ink hover:bg-bg focus:outline-none focus:ring-2 focus:ring-primary"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-white/25 bg-transparent text-lg text-white hover:bg-navy-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
               >
                 &times;
               </button>
             </div>
 
-            {/* Row 1: Plot No, Road No, Avenue */}
+            {/* Status chips */}
+            <div className="flex flex-wrap items-center gap-2">
+              <Chip tone={plot.deleted_at ? "red" : "green"}>
+                {plot.deleted_at ? "Deleted" : "Active"}
+              </Chip>
+              {effectiveIsJoint ? <Chip tone="blue">Joint</Chip> : null}
+              {plot.status_flags.map((flag) => (
+                <Chip key={flag} tone="amber">
+                  {flag}
+                </Chip>
+              ))}
+            </div>
+
+            {/* Row 1: Plot No (featured), Road No, Avenue (neutral) */}
             <div className="grid grid-cols-3 gap-2">
+              <div className="min-w-0 rounded-card border border-navy bg-navy px-3 py-2 text-white">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-navy-50">
+                  Plot No
+                </p>
+                <p
+                  className="mt-0.5 truncate text-sm font-semibold tabular-nums text-white"
+                  title={displayValue(plot.plot ?? plot.plot_key)}
+                >
+                  {displayValue(plot.plot ?? plot.plot_key)}
+                </p>
+              </div>
               <CompactField
-                label="Plot No"
-                value={displayValue(plot.plot ?? plot.plot_key)}
+                label="Road No"
+                value={displayValue(plot.road)}
+                className="bg-bg"
               />
-              <CompactField label="Road No" value={displayValue(plot.road)} />
-              <CompactField label="Avenue" value={displayValue(plot.avenue)} />
+              <CompactField
+                label="Avenue"
+                value={displayValue(plot.avenue)}
+                className="bg-bg"
+              />
             </div>
 
             {/* Row 2: Land Owner (marquee), Owners Flat */}
@@ -319,7 +338,7 @@ export function PlotSidebar({
       </div>
 
       {actions ? (
-        <div className="border-t border-border bg-surface p-3">{actions}</div>
+        <div className="border-t border-border bg-surface px-3 pt-3 pb-7 md:pb-8">{actions}</div>
       ) : null}
     </aside>
   );

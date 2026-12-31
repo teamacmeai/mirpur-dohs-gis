@@ -15,8 +15,8 @@ export function StatCard({ label, value, hint, className = "" }: StatCardProps) 
         className,
       ].join(" ")}
     >
-      <p className="text-sm font-medium text-ink-muted">{label}</p>
-      <p className="mt-1 text-3xl font-bold text-ink">{value}</p>
+      <p className="text-[12px] font-semibold uppercase tracking-[0.04em] text-ink-muted">{label}</p>
+      <p className="mt-1 text-3xl font-semibold tabular-nums text-navy-700">{value}</p>
       {hint ? <p className="mt-1 text-sm text-ink-muted">{hint}</p> : null}
     </div>
   );

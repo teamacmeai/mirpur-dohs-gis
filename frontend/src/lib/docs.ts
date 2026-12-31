@@ -157,8 +157,8 @@ export function buildSearchIndex(repoRoot: string = getRepoRoot()): DocSearchEnt
       if (!isAllowedRelativePath(item.file)) continue;
       const fullPath = path.resolve(repoRoot, item.file);
       let headings: string[] = [];
-      if (fs.existsSync(fullPath)) {
-        const md = fs.readFileSync(fullPath, "utf-8");
+      if (fs.existsSync(/*turbopackIgnore: true*/ fullPath)) {
+        const md = fs.readFileSync(/*turbopackIgnore: true*/ fullPath, "utf-8");
         headings = extractHeadings(md).map((h) => h.text);
       }
       entries.push({

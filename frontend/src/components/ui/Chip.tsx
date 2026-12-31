@@ -20,7 +20,7 @@ export function Chip({ children, tone = "neutral", className = "" }: ChipProps) 
   return (
     <span
       className={[
-        "inline-flex items-center rounded-full border px-3 py-0.5 text-sm font-medium",
+        "inline-flex items-center rounded-control border px-3 py-0.5 text-sm font-medium",
         TONE_CLASSES[tone],
         className,
       ].join(" ")}

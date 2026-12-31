@@ -4,6 +4,12 @@ const config = {
   theme: {
     extend: {
       colors: {
+        navy: {
+          DEFAULT: "var(--color-navy)",
+          700: "var(--color-navy-700)",
+          50: "var(--color-navy-50)",
+        },
+        brass: "var(--color-brass)",
         primary: {
           DEFAULT: "var(--color-primary)",
           hover: "var(--color-primary-hover)",
@@ -23,6 +29,10 @@ const config = {
           DEFAULT: "var(--color-info)",
           soft: "var(--color-info-soft)",
         },
+        table: {
+          zebra: "var(--color-table-zebra)",
+          header: "var(--color-table-header)",
+        },
         surface: "var(--color-surface)",
         bg: "var(--color-bg)",
         border: "var(--color-border)",
@@ -32,6 +42,7 @@ const config = {
         },
       },
       borderRadius: {
+        control: "var(--radius-control)",
         card: "var(--radius-card)",
       },
       boxShadow: {

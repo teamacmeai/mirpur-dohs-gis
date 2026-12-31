@@ -3,32 +3,64 @@
 @tailwind utilities;
 
 :root {
-  --color-primary: #15803d;
-  --color-primary-hover: #166534;
-  --color-primary-soft: #dcfce7;
+  /* Core palette (CR-02: logo navy, sky blue, brand red) */
+  --color-bg: #F3F4F7;
+  --color-surface: #FFFFFF;
+  --color-border: #D9DCE3;
+  --color-text: #1B2030;
+  --color-text-muted: #5A6072;
 
-  --color-amber: #d97706;
-  --color-amber-hover: #b45309;
-  --color-amber-soft: #fef3c7;
+  /* Header (darker logo navy) & primary buttons/selected plot (logo navy) */
+  --color-navy: #1D2166;
+  --color-navy-700: #2E3192;
+  --color-navy-50: #ECEEF7;
 
-  --color-danger: #dc2626;
-  --color-danger-hover: #b91c1c;
-  --color-danger-soft: #fee2e2;
+  /* Forest green: single main positive action per screen */
+  --color-primary: #2F6B3F;
+  --color-primary-hover: #255532;
+  --color-primary-soft: #E9F2EC;
 
-  --color-info: #2563eb;
-  --color-info-soft: #dbeafe;
+  /* Amber: outline style for History / warnings */
+  --color-amber: #B7791F;
+  --color-amber-hover: #8C5B14;
+  --color-amber-soft: #FBF4E6;
 
-  --color-bg: #f8fafc;
-  --color-surface: #ffffff;
-  --color-border: #cbd5e1;
-  --color-text: #0f172a;
-  --color-text-muted: #475569;
+  /* Delete only: deeper red (distinct from brand red) */
+  --color-danger: #B3141B;
+  --color-danger-hover: #8F1016;
+  --color-danger-soft: #FDECEB;
 
-  --radius-card: 12px;
-  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-panel: 0 10px 25px rgba(15, 23, 42, 0.14);
+  /* Links and info text: darker sky blue (passes WCAG AA) */
+  --color-info: #0B6FA4;
+  --color-info-soft: #E6F4FB;
 
+  /* Brand red: thin lines and logo-related details only */
+  --color-brass: #ED1C24;
+
+  /* Tables */
+  --color-table-zebra: #F8F9FB;
+  --color-table-header: #ECEEF7;
+
+  /* Radii: 6px controls/chips, 8px cards/panels/dialogs */
+  --radius-control: 6px;
+  --radius-card: 8px;
+
+  /* Shadows: restrained single shadow for raised cards and dialogs */
+  --shadow-card: 0 1px 2px rgba(29, 33, 102, 0.08);
+  --shadow-panel: 0 1px 2px rgba(29, 33, 102, 0.08);
+
+  /* Typography */
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Map polygon tokens (used by M2) */
+  --map-plot-default-stroke: #5A6072;
+  --map-plot-default-fill: #5A6072;
+  --map-plot-hover-stroke: #2E3192;
+  --map-plot-hover-fill: #00A8E8;
+  --map-plot-selected-stroke: #2E3192;
+  --map-plot-selected-fill: #2E3192;
+  --map-plot-joint-stroke: #2E3192;
+  --map-plot-joint-fill: #00A8E8;
 }
 
 html,
@@ -39,6 +71,11 @@ body {
   font-size: 18px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--color-navy-700);
+  outline-offset: 2px;
 }
 
 @keyframes headline-scroll {
@@ -66,13 +103,17 @@ body {
   animation-play-state: paused;
 }
 
+.leaflet-tile-pane {
+  filter: saturate(0.55) contrast(0.95);
+}
+
 .plot-polygon {
   cursor: pointer;
   transition: fill-opacity 120ms ease, stroke-width 120ms ease, filter 120ms ease;
 }
 
 .plot-polygon--hover {
-  filter: drop-shadow(0 0 6px rgba(21, 128, 61, 0.7));
+  filter: drop-shadow(0 0 6px rgba(0, 168, 232, 0.6));
 }
 
 @media (prefers-reduced-motion: reduce) {
